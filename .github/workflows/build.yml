@@ -4,13 +4,16 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -28,3 +31,11 @@ jobs:
         with:
           name: ThaiSub-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish APK as "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk ThaiSub.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest ThaiSub.apk --title "최신 APK" --notes "갤럭시탭에서 ThaiSub.apk를 눌러 내려받아 설치하세요." --target "$GITHUB_SHA"
